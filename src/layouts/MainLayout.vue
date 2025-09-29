@@ -1,0 +1,42 @@
+<template>
+  <q-layout view="lHh Lpr lFf">
+
+    <!-- Cabeçalho -->
+    <q-header elevated>
+      <q-toolbar>
+        <!-- Botão Home/Dashboard -->
+        <q-btn
+          flat
+          dense
+          icon="home"
+          label="Dashboard"
+          to="/dashboard"
+          class="q-mr-sm subtitle-pet2"
+        />
+
+        <!-- Botão de logout -->
+        <q-btn flat round icon="logout" @click="logout" color="negative" 
+               dense class="q-ml-auto" />
+      </q-toolbar>
+    </q-header>
+
+    <!-- Conteúdo principal -->
+    <q-page-container>
+      <router-view />
+    </q-page-container>
+
+  </q-layout>
+</template>
+
+<script>
+export default {
+  name: 'MainLayout',
+  methods: {
+    logout() {
+      // Limpar token, dados do usuário ou chamar API de logout
+      console.log('Logout executado')
+      this.$router.replace('/login') // redireciona para a página de login
+    }
+  }
+}
+</script>

@@ -1,0 +1,38 @@
+// app global css in SCSS form
+body{
+    font-family: 'Fredoka', sans-serif;
+}
+.my-tabs .q-tabs__arrow {
+font-size: 60px;
+background-color: white;
+}
+.my-track .q-toggle__track,
+.my-toggle-on .q-toggle__inner--truthy .q-toggle__thumb:after,
+.my-toggle-off .q-toggle__thumb:after{
+  transform: scale(1.5);
+}
+// .my-toggle .q-toggle__inner--truthy .q-toggle__thumb{
+//   transform: scale(1.5);
+// }
+.box-login{
+  width: 100%;
+  max-width: 380px;
+  border-radius: 20px;
+}
+//style="max-width: 380px; width: 100%; border-radius: 20px;"
+.pet-title {
+  font-family: 'Fredoka', cursive;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.subtitle-pet1{
+  font-family: 'Fredoka', cursive;
+  font-weight: 500;
+  font-size: 14px;
+}
+.subtitle-pet2 {
+  font-size: 18px;
+  font-weight: 500;
+  font-family: 'Fredoka', cursive;
+}
+
