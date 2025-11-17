@@ -200,7 +200,6 @@ export default {
         this.nivel = res.data.response.nivel;
         this.bloqueioPeso = res.data.response.bloqueio;
         this.wifiConection = true;
-        console.log(res);
       } catch {
         this.wifiConection = false
       } finally {

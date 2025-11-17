@@ -1,32 +1,51 @@
 <template>
   <q-page class="q-pa-md bg-grey-1">
-    <q-tabs v-model="diaAtivo" dense align="justify" class="my-tabs text-primary">
-      <q-tab v-for="(d, i) in dias" :key="i" :name="i + 1" :label="d" />
-    </q-tabs>
+
+    <div class="row items-center justify-between q-pa-md bg-grey-2 dense flat round">
+      <q-btn round dense flat icon="chevron_left" @click="prevDia" />
+
+      <div class="text-primary text-subtitle1 text-weight-bold">
+        {{ dias[diaAtivo - 1] }}
+      </div>
+
+      <q-btn round dense flat icon="chevron_right" @click="nextDia" />
+    </div>
 
     <q-separator />
 
-    <q-tab-panels v-model="diaAtivo" animated>
-      <q-tab-panel v-for="(d, i) in dias" :key="i" :name="i + 1">
-        <q-btn color="primary" icon="add" label="Adicionar horário" class="q-mb-md" @click="adicionarHorario(i + 1)" />
+    <q-inner-loading :showing="loading">
+      <div class="column items-center q-gutter-sm">
+        <q-spinner color="primary" size="50px" />
+        <div class="text-primary text-subtitle1">
+          Carregando agenda...
+        </div>
+      </div>
+    </q-inner-loading>
 
-        <q-list bordered separator>
-          <q-item v-for="(h, idx) in agendaStore.days[diaAtivo]" :key="idx">
-            <q-item-section>
-              <q-item-label class="text-body1 text-primary">{{ h.hour }}:{{ h.minute }}</q-item-label>
-              <q-item-label class="text-dark">{{ h.portion }} porções</q-item-label>
-            </q-item-section>
+    <div v-show="!loading">
+      <q-tab-panels v-model="diaAtivo" animated>
+        <q-tab-panel v-for="(d, i) in dias" :key="i" :name="i + 1">
+          <q-btn color="primary" icon="add" label="Adicionar horário" class="q-mb-md"
+            @click="adicionarHorario(diaAtivo)" />
+          <q-list bordered separator>
+            <q-item v-for="(h, idx) in agendaStore.days[diaAtivo]" :key="idx">
+              <q-item-section>
+                <q-item-label class="text-body1 text-primary">{{ h.hour }}:{{ h.minute }}</q-item-label>
+                <q-item-label class="text-dark">{{ h.portion }} porções</q-item-label>
+              </q-item-section>
 
 
-            <q-item-section side>
-              <q-btn icon="edit" flat round color="primary" @click="editarHorario(i + 1, idx)" />
-              <q-btn icon="delete" flat round color="negative" @click="removerHorario(i + 1, idx)" />
-            </q-item-section>
+              <q-item-section side>
+                <q-btn icon="edit" flat round color="primary" @click="editarHorario(diaAtivo, h.index)" />
+                <q-btn icon="delete" flat round color="negative" @click="removerHorario(diaAtivo, h.index)" />
+              </q-item-section>
 
-          </q-item>
-        </q-list>
-      </q-tab-panel>
-    </q-tab-panels>
+            </q-item>
+          </q-list>
+        </q-tab-panel>
+      </q-tab-panels>
+    </div>
+
   </q-page>
 </template>
 
@@ -45,29 +64,60 @@ export default {
       feederStore: useFeederStore(),
       agendaStore: useAgendaStore(),
       diaAtivo: 1, // começa no Domingo
-      dias: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+      dias: ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'],
+      loading: true,
     }
   },
   mounted() {
     this.feederStore.loadFromLocalStorage();
-    this.agendaStore.loadAgenda(this.feederStore.currentDevice);
+    this.agendaStore.loadAgenda(this.feederStore.currentDevice)
+      .finally(() => {
+        this.loading = false;
+      });
   },
   methods: {
-    adicionarHorario(dia) {
-      if (this.agenda[dia].length >= 12) {
-        this.$q.notify({ type: 'warning', message: 'Limite de 12 horários por dia.' })
-        return
+    prevDia() {
+      if (this.diaAtivo === 1) {
+        this.diaAtivo = 7
+      } else {
+        this.diaAtivo--
       }
-      // Aqui você abriria um dialog para pegar hora/minuto/porções
-      this.agenda[dia].push({ hora: 12, minuto: 0, porcoes: 1 });
+    },
+    nextDia() {
+      if (this.diaAtivo === 7) {
+        this.diaAtivo = 1
+      } else {
+        this.diaAtivo++
+      }
+    },
+    adicionarHorario(dia) {
+      this.$router.push({
+        name: 'adicionar-agenda',
+        params: { dia: dia }
+      })
     },
     editarHorario(dia, idx) {
-      console.log('Editar', dia, idx);
-      // Abrir dialog com os dados existentes
+      this.$router.push({
+        name: 'editar-agenda',//agenda/editar/:dia/:idx
+        params: { dia: dia, idx: idx }
+      })
     },
     removerHorario(dia, idx) {
-      this.agenda[dia].splice(idx, 1);
+      this.$q.dialog({
+        title: 'Excluir horário',
+        message: 'Tem certeza que deseja excluir esse horário?',
+        cancel: true,
+        persistent: true
+      }).onOk(async () => {
+        this.agendaStore.deleteAgenda(dia, idx);
+        // const ok = await this.agendaStore.deleteAgenda(this.feederStore.currentDevice, day, idx)
+        // if (ok) {
+        //   this.agendaStore.loadAgenda(this.feederStore.currentDevice)
+        // }
+      })
+
     }
+
   }
 }
 </script>

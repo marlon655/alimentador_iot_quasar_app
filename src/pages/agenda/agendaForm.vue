@@ -4,56 +4,29 @@
       <q-card-section>
         <div class="text-h6 text-primary text-center q-mb-md">
           {{ editMode ? 'Editar Horário' : 'Novo Horário' }}
+          <h4 class="q-my-none text-primary">{{ name_day }}</h4>
         </div>
 
-        <!-- Dia da semana -->
-        <q-select
-          v-model="form.dia"
-          :options="diasOptions"
-          label="Dia da Semana"
-          filled
-          emit-value
-          map-options
-          class="q-mb-md"
-        />
-
         <!-- Hora -->
-        <q-input
-          v-model="form.hora"
-          label="Hora"
-          filled
-          mask="##"
-          :rules="[val => val >= 0 && val <= 23 || '0 a 23']"
-          class="q-mb-md"
-        >
+        <q-input v-model="form.hour" type="number" label="Hora" filled mask="##" :loading="loading"
+          :rules="[val => val >= 0 && val <= 23 || '0 a 23']" class="q-mb-md">
           <template v-slot:append>
             <q-icon name="schedule" />
           </template>
         </q-input>
 
         <!-- Minuto -->
-        <q-input
-          v-model="form.minuto"
-          label="Minuto"
-          filled
-          mask="##"
-          :rules="[val => val >= 0 && val <= 59 || '0 a 59']"
-          class="q-mb-md"
-        >
+        <q-input v-model="form.minute" type="number" label="Minuto" filled mask="##" :loading="loading"
+          :rules="[val => val >= 0 && val <= 59 || '0 a 59']" class="q-mb-md">
           <template v-slot:append>
             <q-icon name="access_time" />
           </template>
         </q-input>
 
+
         <!-- Porções -->
-        <q-input
-          v-model.number="form.porcoes"
-          type="number"
-          label="Porções"
-          filled
-          :rules="[val => val > 0 || 'Informe um valor']"
-          class="q-mb-md"
-        >
+        <q-input v-model.number="form.portion" type="number" label="Porções" filled :loading="loading"
+          :rules="[val => val > 0 && val <= 5 || 'Valor de 1 a 5']" class="q-mb-md">
           <template v-slot:append>
             <q-icon name="pets" />
           </template>
@@ -62,79 +35,94 @@
 
       <q-card-actions align="right">
         <q-btn flat label="Cancelar" color="secondary" @click="cancelar" />
-        <q-btn label="Salvar" color="primary" @click="salvar" />
+        <q-btn label="Salvar" color="primary" @click="salvar" :loading="loadingSave" />
       </q-card-actions>
     </q-card>
   </q-page>
 </template>
 
 <script>
+import { useAgendaStore } from 'src/stores/agendaStore';
+import { useFeederStore } from 'src/stores/feederStore';
 export default {
   name: 'AgendaForm',
-  props: {
-    editMode: Boolean, // true quando for edição
-    initialData: Object // { dia, hora, minuto, porcoes }
-  },
+  props: ['dia', 'idx'],
   data() {
     return {
-         isEdit: false,
-      diasOptions: [
-        { label: 'Domingo', value: 1 },
-        { label: 'Segunda', value: 2 },
-        { label: 'Terça', value: 3 },
-        { label: 'Quarta', value: 4 },
-        { label: 'Quinta', value: 5 },
-        { label: 'Sexta', value: 6 },
-        { label: 'Sábado', value: 7 }
-      ],
+      agendaStore: useAgendaStore(),
+      feederStore: useFeederStore(),
+      editMode: false,
+      loading: true,
+      loadingSave: true,
       form: {
-        dia: null,
-        hora: '',
-        minuto: '',
-        porcoes: ''
+        index: null,
+        day_week: null,
+        hour: '',
+        minute: '',
+        portion: ''
       }
-    }
-  },  
-  created() {
-    // Se a rota tiver um :id, é edição
-    if (this.$route.params.id) {
-      this.isEdit = true
-      // Aqui você pode buscar os dados para edição
-      // Exemplo:
-      // this.horario = buscarHorario(this.$route.params.id)
     }
   },
   mounted() {
-    if (this.initialData) {
-      this.form = { ...this.initialData }
+    this.editMode = this.$route.name === 'editar-agenda';
+    this.feederStore.loadFromLocalStorage();
+    this.agendaStore.loadAgenda(this.feederStore.currentDevice)
+      .finally(() => {
+        this.setupEditMode();
+        this.loading = false;
+        this.loadingSave = false;
+      });
+  },
+  computed: {
+    name_day() {
+      const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+      return diasSemana[this.dia - 1] // pois array começa em 0
     }
   },
   methods: {
+    setupEditMode() {
+      this.form.day_week = this.dia
+      if (this.editMode) {
+        const event = this.agendaStore.days[this.dia]?.[this.idx];
+        if (event) {
+          this.form.index = this.idx;
+          this.form.hour = event.hour;
+          this.form.minute = event.minute;
+          this.form.portion = event.portion;
+        } else {
+          this.$router.push('/agenda'); // ou dashboard
+        }
+      }
+    },
+
     cancelar() {
       this.$router.back()
     },
-    // salvar() {
-    //   if (this.isEdit) {
-    //     console.log('Editar', this.$route.params.id, this.horario)
-    //   } else {
-    //     console.log('Criar novo', this.horario)
-    //   },
     salvar() {
       // Validação simples
-      if (!this.form.dia || this.form.hora === '' || this.form.minuto === '' || !this.form.porcoes) {
+      if (!this.dia || this.form.hour === '' || this.form.minute === '' || !this.form.portion) {
         this.$q.notify({ type: 'negative', message: 'Preencha todos os campos!' })
         return
       }
+      if (this.editMode) {
+        // Editar
+        this.loadingSave = true;
+        this.agendaStore.editAgenda(this.feederStore.currentDevice, this.form)
+          .finally(() => {
+            this.loadingSave = false;
+            this.$router.push('/agenda');
+          });
+      } else {
+        // Criar
+        this.loadingSave = true;
+        this.agendaStore.createAgenda(this.feederStore.currentDevice, this.form)
+          .finally(() => {
+            this.loadingSave = false;
+            this.$router.push('/agenda');
+          })
+      }
 
-      // Enviar dados para o backend ou Vuex/Pinia
-      console.log('Dados salvos:', this.form)
-
-      this.$q.notify({
-        type: 'positive',
-        message: this.editMode ? 'Horário atualizado!' : 'Horário adicionado!'
-      })
-
-      this.$router.back()
+      // this.$router.push('/agenda');
     }
   }
 }

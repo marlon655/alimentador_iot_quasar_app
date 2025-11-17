@@ -5,18 +5,10 @@
     <q-header elevated>
       <q-toolbar>
         <!-- Botão Home/Dashboard -->
-        <q-btn
-          flat
-          dense
-          icon="home"
-          label="Dashboard"
-          to="/dashboard"
-          class="q-mr-sm subtitle-pet2"
-        />
+        <q-btn flat dense icon="home" label="Dashboard" @click="dashBoard" class="q-mr-sm subtitle-pet2" />
 
         <!-- Botão de logout -->
-        <q-btn flat round icon="logout" @click="logout" color="negative" 
-               dense class="q-ml-auto" />
+        <q-btn flat round icon="logout" @click="logout" color="negative" dense class="q-ml-auto" />
       </q-toolbar>
     </q-header>
 
@@ -36,6 +28,11 @@ export default {
       // Limpar token, dados do usuário ou chamar API de logout
       console.log('Logout executado')
       this.$router.replace('/login') // redireciona para a página de login
+    },
+    dashBoard() {
+      this.$router.replace("/dashboard");
+      // this.$router.go('/');
+
     }
   }
 }

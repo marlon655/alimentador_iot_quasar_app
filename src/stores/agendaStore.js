@@ -6,7 +6,7 @@ export const useAgendaStore = defineStore('agenda', {
   state: () => ({
     flag: null,
     days: [],
-    agenda:{},
+    agenda: {},
     carregadoDoCache: false
   }),
 
@@ -16,7 +16,7 @@ export const useAgendaStore = defineStore('agenda', {
       const localData = localStorage.getItem('agenda_data')
 
       try {
-        const res = await api.get('/agenda-horarios', { params: { mac_device: currentDevice.mac_device , flag: localFlag } });
+        const res = await api.get('/agenda-horarios', { params: { mac_device: currentDevice.mac_device, flag: localFlag } });
         // const flagDevice = res.data.response.flag;
         const flagStatus = res.data.response.status;
 
@@ -31,7 +31,7 @@ export const useAgendaStore = defineStore('agenda', {
             message: 'Agenda sincronizada.',
             timeout: 5000,
           })
-        } 
+        }
         // 🔹 Caso contrário, atualiza
         else if (res.data.response.days) {
           const normalized = res.data.response.days.reduce((acc, item) => {
@@ -77,11 +77,6 @@ export const useAgendaStore = defineStore('agenda', {
       }
     },
     loadAgendaFromLocalStorage() {
-      // const localAgenda = localStorage.getItem('agenda');
-      // if (!localAgenda) return;
-
-      // const parsed = JSON.parse(localAgenda);
-      // const day_week = this.days;
       const tempAgenda = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
       this.days.forEach(day => {
         const dayNum = parseInt(day.day_week);
@@ -94,6 +89,83 @@ export const useAgendaStore = defineStore('agenda', {
 
       this.agenda = tempAgenda;
       console.log(tempAgenda);
+    },
+
+    async createAgenda(currentDevice, form) {
+      try {
+        const payload = {
+          mac_device: currentDevice.mac_device,
+          day_week: form.day_week,   // pega o dia da URL
+          hour: form.hour,
+          minute: form.minute,
+          portion: form.portion
+        }
+        const res = await api.post('/inserir-horario', payload);
+
+        Notify.create({
+          type: 'positive',
+          message: res.data?.message,
+        })
+
+      } catch (error) {
+
+        Notify.create({
+          type: 'negative',
+          message: error.response?.data?.error || 'Sem conexão com o servidor.'
+        })
+      }
+    },
+
+    async editAgenda(currentDevice, form) {
+      try {
+        const payload = {
+          mac_device: currentDevice.mac_device,
+          day_week: form.day_week,   // pega o dia da URL
+          index: form.index,
+          hour: form.hour,
+          minute: form.minute,
+          portion: form.portion
+        }
+        const res = await api.post('/editar-horario', payload);
+
+        Notify.create({
+          type: 'positive',
+          message: res.data?.message,
+        })
+
+      } catch (error) {
+
+        Notify.create({
+          type: 'negative',
+          message: error.response?.data?.error || 'Sem conexão com o servidor.'
+        })
+      }
+
+    },
+    async deleteAgenda(currentDevice, day, idx) {
+      console.log("Deleted:", day, idx);
+      try {
+        const payload = {
+          mac_device: currentDevice.mac_device,
+          day_week: day,   // pega o dia da URL
+          index: idx,
+        }
+
+        const res = await api.post('/deletar-horario', payload);
+
+        Notify.create({
+          type: 'positive',
+          message: res.data?.message,
+        })
+
+      } catch (error) {
+
+        Notify.create({
+          type: 'negative',
+          message: error.response?.data?.error || "Erro ao deletar horário"
+        })
+
+      }
     }
   }
 })
