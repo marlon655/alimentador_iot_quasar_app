@@ -286,11 +286,11 @@ export default {
           type: 'info',
           message: `Bloqueio por peso ${this.bloqueioPeso ? 'ativado' : 'desativado'}.`
         })
-      } catch {
+      } catch (err) {
         this.bloqueioPeso = !novoValor;
         this.$q.notify({
           type: 'negative',
-          message: 'Não foi possivel realizar a ação. Verifique a conexão com o alimentador.'
+          message: err.response?.data?.error || 'Verifique a conexão com o alimentador.'
         })
       }
     },

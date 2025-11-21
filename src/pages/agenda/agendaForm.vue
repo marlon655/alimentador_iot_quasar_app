@@ -98,31 +98,38 @@ export default {
     cancelar() {
       this.$router.back()
     },
-    salvar() {
+    async salvar() {
       // Validação simples
       if (!this.dia || this.form.hour === '' || this.form.minute === '' || !this.form.portion) {
         this.$q.notify({ type: 'negative', message: 'Preencha todos os campos!' })
         return
       }
-      if (this.editMode) {
-        // Editar
-        this.loadingSave = true;
-        this.agendaStore.editAgenda(this.feederStore.currentDevice, this.form)
-          .finally(() => {
-            this.loadingSave = false;
-            this.$router.push('/agenda');
-          });
-      } else {
-        // Criar
-        this.loadingSave = true;
-        this.agendaStore.createAgenda(this.feederStore.currentDevice, this.form)
-          .finally(() => {
-            this.loadingSave = false;
-            this.$router.push('/agenda');
-          })
-      }
 
-      // this.$router.push('/agenda');
+      this.loadingSave = true;
+
+      try {
+        let res;
+
+        if (this.editMode) {
+          // Editar
+          res = await this.agendaStore.editAgenda(this.feederStore.currentDevice, this.form);
+          if (res?.data?.loadAgenda) {
+            this.loadingSave = false;
+            this.$router.push('/agenda');
+          }
+        } else {
+          res = await this.agendaStore.createAgenda(this.feederStore.currentDevice, this.form);
+          if (res?.data?.loadAgenda) {
+            this.loadingSave = false;
+            this.$router.push('/agenda');
+          }
+        }
+
+        console.log(res?.data?.loadAgenda);
+      } catch (error) {
+        console.log(error);
+        this.loadingSave = false;
+      }
     }
   }
 }

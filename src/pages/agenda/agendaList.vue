@@ -109,13 +109,25 @@ export default {
         cancel: true,
         persistent: true
       }).onOk(async () => {
-        this.agendaStore.deleteAgenda(dia, idx);
-        // const ok = await this.agendaStore.deleteAgenda(this.feederStore.currentDevice, day, idx)
-        // if (ok) {
-        //   this.agendaStore.loadAgenda(this.feederStore.currentDevice)
-        // }
-      })
+        this.loading = true;
+        try {
+          const response = await this.agendaStore.deleteAgenda(this.feederStore.currentDevice, dia, idx);
+          if (response?.data?.loadAgenda) {
+            console.log(this.loading);
+            await this.agendaStore.loadAgenda(this.feederStore.currentDevice);
+          }
 
+        } catch (error) {
+
+          this.$q.notify({
+            type: 'negative',
+            message: error.response?.data?.error || 'Erro ao remover horário.'
+          });
+
+        } finally {
+          this.loading = false;
+        }
+      })
     }
 
   }

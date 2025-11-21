@@ -31,6 +31,7 @@ export const useAgendaStore = defineStore('agenda', {
             message: 'Agenda sincronizada.',
             timeout: 5000,
           })
+          return true;   // resolve a promise
         }
         // 🔹 Caso contrário, atualiza
         else if (res.data.response.days) {
@@ -50,9 +51,10 @@ export const useAgendaStore = defineStore('agenda', {
             message: 'Agenda sincronizada.',
             timeout: 5000,
           })
+          return true;   // resolve a promise
         }
-      } catch (err) {
-        console.error('Erro ao carregar agenda:', err)
+        return false;   // caso extremo
+      } catch {
         // se falhar e houver cache local, usa ele
         if (localData) {
 
@@ -66,6 +68,7 @@ export const useAgendaStore = defineStore('agenda', {
             timeout: 5000,
             position: 'top'
           })
+          return true;   // resolve a promise mesmo com cache
         } else {
           Notify.create({
             type: 'negative',
@@ -73,6 +76,7 @@ export const useAgendaStore = defineStore('agenda', {
             timeout: 5000,
             position: 'top'
           })
+          return false;
         }
       }
     },
@@ -106,13 +110,14 @@ export const useAgendaStore = defineStore('agenda', {
           type: 'positive',
           message: res.data?.message,
         })
-
+        return res;
       } catch (error) {
 
         Notify.create({
           type: 'negative',
           message: error.response?.data?.error || 'Sem conexão com o servidor.'
         })
+        throw error;
       }
     },
 
@@ -132,40 +137,32 @@ export const useAgendaStore = defineStore('agenda', {
           type: 'positive',
           message: res.data?.message,
         })
-
+        return res;
       } catch (error) {
-
         Notify.create({
           type: 'negative',
           message: error.response?.data?.error || 'Sem conexão com o servidor.'
         })
+        throw error;
       }
 
     },
     async deleteAgenda(currentDevice, day, idx) {
-      console.log("Deleted:", day, idx);
-      try {
-        const payload = {
-          mac_device: currentDevice.mac_device,
-          day_week: day,   // pega o dia da URL
-          index: idx,
-        }
 
-        const res = await api.post('/deletar-horario', payload);
-
-        Notify.create({
-          type: 'positive',
-          message: res.data?.message,
-        })
-
-      } catch (error) {
-
-        Notify.create({
-          type: 'negative',
-          message: error.response?.data?.error || "Erro ao deletar horário"
-        })
-
+      const payload = {
+        mac_device: currentDevice.mac_device,
+        day_week: day,   // pega o dia da URL
+        index: idx,
       }
+
+      const res = await api.post('/deletar-horario', payload);
+
+      Notify.create({
+        type: 'positive',
+        message: res.data?.message,
+      })
+
+      return res;
     }
   }
 })
