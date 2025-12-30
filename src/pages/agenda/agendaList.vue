@@ -63,8 +63,8 @@ export default {
     return {
       feederStore: useFeederStore(),
       agendaStore: useAgendaStore(),
-      diaAtivo: 1, // começa no Domingo
-      dias: ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'],
+      diaAtivo: 1, // começa na segunda
+      dias: ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'],
       loading: true,
     }
   },

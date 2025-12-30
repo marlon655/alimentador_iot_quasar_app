@@ -75,7 +75,7 @@ export default {
   },
   computed: {
     name_day() {
-      const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+      const diasSemana = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
       return diasSemana[this.dia - 1] // pois array começa em 0
     }
   },

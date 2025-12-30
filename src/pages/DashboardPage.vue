@@ -146,16 +146,10 @@ export default {
   },
   setup() {
     const $q = useQuasar();
-    return { $q };
+    return { q: $q };
   },
   created() {
-    this.atualizarRelogio();
-    //Verificar se está conectado o dispositivo, requisitando os dados do dashboard, se conectado mostra tudo, se não
-    // Exibe uma mensagem falando que nao foi possivel a conexao com o alimentador.
-    // Exemplo: simular status mudando a cada 5s
-    // setInterval(() => {
-    //   this.wifiConectado = !this.wifiConectado
-    // }, 5000)
+    // this.atualizarRelogio();
   },
 
   mounted() {
@@ -164,20 +158,19 @@ export default {
     if (this.feederStore.currentDevice) {
       this.selectedDevice = this.feederStore.currentDevice.mac_device
     }
-    // this.simularNivel() // inicia quando a página carregar
   },
 
   computed: {
     nivelLabel() {
-      if (this.nivel >= 100) return 'Cheio (100%)'
-      if (this.nivel >= 50) return 'Médio (50%)'
-      if (this.nivel >= 25) return 'Baixo (25%)'
+      if (this.nivel === 'HIGH') return 'Cheio (100%)'
+      if (this.nivel === 'MEDIUM') return 'Médio (50%)'
+      if (this.nivel === 'LOW') return 'Baixo (25%)'
       return 'Vazio (0%)'
     },
     corNivel() {
-      if (this.nivel >= 100) return 'positive'
-      if (this.nivel >= 50) return 'warning'
-      if (this.nivel >= 25) return 'orange'
+      if (this.nivel === 'HIGH') return 'positive'
+      if (this.nivel === 'MEDIUM') return 'warning'
+      if (this.nivel === 'LOW') return 'orange'
       return 'negative'
     }
   },
@@ -197,10 +190,13 @@ export default {
           }
         });
 
+        console.log(res);
+        this.horaRTC = res.data.response.hora;
         this.nivel = res.data.response.nivel;
         this.bloqueioPeso = res.data.response.bloqueio;
         this.wifiConection = true;
-      } catch {
+      } catch (error) {
+        console.error(error);
         this.wifiConection = false
       } finally {
         this.loadPage = false;
@@ -218,7 +214,7 @@ export default {
         const msg =
           err.response?.data?.error ||
           "Erro ao carregar alimentadores.";
-        this.$q.notify({ type: "negative", message: msg });
+        this.q.notify({ type: "negative", message: msg });
       } finally {
         this.loading = false;
       }
@@ -230,7 +226,7 @@ export default {
       );
 
       if (!device) {
-        this.$q.notify({
+        this.q.notify({
           type: "negative",
           message: "Erro ao selecionar o alimentador.",
         });
@@ -238,7 +234,7 @@ export default {
       }
       this.feederStore.setCurrentDevice(device);
 
-      this.$q.notify({
+      this.q.notify({
         type: "positive",
         message: "Alimentador selecionado com sucesso!",
       });
@@ -246,10 +242,10 @@ export default {
       this.$router.push("/dashboard");
     },
 
-    atualizarRelogio() {
-      const agora = new Date()
-      this.horaRTC = agora.toLocaleTimeString('pt-BR', { hour12: false })
-    },
+    // atualizarRelogio() {
+    //   const agora = new Date()
+    //   this.horaRTC = agora.toLocaleTimeString('pt-BR', { hour12: false })
+    // },
 
     async liberarRacao() {
       // Garantia extra (anti-manipulação)
@@ -259,17 +255,14 @@ export default {
       try {
         await api.post("/alimentar", { mac_device: this.feederStore.currentDevice.mac_device, portion: this.portion });
 
-        this.$q.notify({
+        this.q.notify({
           type: 'positive',
           message: `Comando enviado: ${this.portion} porção${this.portion > 1 ? 'es' : ''}.`
         })
       } catch (err) {
-        const msg =
-          err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Erro ao conectar ao servidor.";
-        console.log(err);
-        this.$q.notify({
+
+        const msg = err.response?.data?.error || "Erro ao conectar ao servidor.";
+        this.q.notify({
           type: 'negative',
           message: msg
         })
@@ -282,31 +275,18 @@ export default {
       try {
         this.bloqueioPeso = novoValor,
           await api.post("/plate-block", { mac_device: this.feederStore.currentDevice.mac_device, block: this.bloqueioPeso });
-        this.$q.notify({
+        this.q.notify({
           type: 'info',
           message: `Bloqueio por peso ${this.bloqueioPeso ? 'ativado' : 'desativado'}.`
         })
       } catch (err) {
         this.bloqueioPeso = !novoValor;
-        this.$q.notify({
+        this.q.notify({
           type: 'negative',
           message: err.response?.data?.error || 'Verifique a conexão com o alimentador.'
         })
       }
     },
-
-    // simularNivel () {
-    //   setInterval(() => {
-    //     if (this.subindo) {
-    //       this.nivel += 5
-    //       if (this.nivel >= 100) this.subindo = false
-    //     } else {
-    //       this.nivel -= 5
-    //       if (this.nivel <= 0) this.subindo = true
-    //     }
-    //   }, 800) // altera a cada 0,8 segundo
-    // }
-
   }
 
 }
