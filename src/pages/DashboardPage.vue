@@ -33,6 +33,9 @@
     </div>
     <div v-else-if="wifiConection">
 
+      <device-alias-editor v-if="feederStore.currentDevice" :device="feederStore.currentDevice" />
+
+
       <q-card class="q-mb-md">
         <q-card-section>
           <div class="subtitle-pet2 text-primary">Nivel do Reservatorio</div>
@@ -120,13 +123,17 @@
 
 <script>
 import { useQuasar } from 'quasar';
-import { api } from 'src/boot/axios'
+import { api } from 'src/boot/axios';
 import { useFeederStore } from 'src/stores/feederStore';
+import deviceAliasEditor from 'src/components/deviceAliasEditor.vue'
+
 export default {
   name: 'DashboardPage',
+  components: {
+    deviceAliasEditor
+  },
   data() {
     return {
-      feederStore: useFeederStore(),
       loading: false,
       loadPage: true,
       selectedDevice: null,
@@ -161,6 +168,9 @@ export default {
   },
 
   computed: {
+    feederStore() {
+      return useFeederStore()
+    },
     nivelLabel() {
       if (this.nivel === 'HIGH') return 'Cheio (100%)'
       if (this.nivel === 'MEDIUM') return 'Médio (50%)'
@@ -241,11 +251,6 @@ export default {
       this.showDialog = false;
       this.$router.push("/dashboard");
     },
-
-    // atualizarRelogio() {
-    //   const agora = new Date()
-    //   this.horaRTC = agora.toLocaleTimeString('pt-BR', { hour12: false })
-    // },
 
     async liberarRacao() {
       // Garantia extra (anti-manipulação)

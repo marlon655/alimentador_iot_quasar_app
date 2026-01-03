@@ -1,4 +1,6 @@
 import { defineStore } from 'pinia'
+import { Notify } from 'quasar'
+import { api } from 'boot/axios'
 
 export const useFeederStore = defineStore('feeder', {
   state: () => ({
@@ -39,6 +41,27 @@ export const useFeederStore = defineStore('feeder', {
       localStorage.removeItem('token')
       localStorage.removeItem('mac_device')
       localStorage.removeItem('alias')
+    },
+    async updateAlias(mac_device, alias) {
+      try {
+        await api.post('/updateAlias', {
+          mac_device,
+          alias
+        })
+
+        this.setCurrentDevice({ mac_device, alias });
+
+        Notify.create({
+          type: 'positive',
+          message: 'Nome atualizado com sucesso'
+        })
+      } catch (err) {
+        Notify.create({
+          type: 'negative',
+          message: 'Erro ao atualizar nome'
+        })
+        throw err
+      }
     }
   }
 })

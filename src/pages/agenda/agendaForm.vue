@@ -49,8 +49,6 @@ export default {
   props: ['dia', 'idx'],
   data() {
     return {
-      agendaStore: useAgendaStore(),
-      feederStore: useFeederStore(),
       editMode: false,
       loading: true,
       loadingSave: true,
@@ -74,6 +72,12 @@ export default {
       });
   },
   computed: {
+    agendaStore() {
+      return useAgendaStore()
+    },
+    feederStore() {
+      return useFeederStore()
+    },
     name_day() {
       const diasSemana = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo']
       return diasSemana[this.dia - 1] // pois array começa em 0

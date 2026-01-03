@@ -61,8 +61,6 @@ export default {
   },
   data() {
     return {
-      feederStore: useFeederStore(),
-      agendaStore: useAgendaStore(),
       diaAtivo: 1, // começa na segunda
       dias: ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'],
       loading: true,
@@ -74,6 +72,15 @@ export default {
       .finally(() => {
         this.loading = false;
       });
+  },
+
+  computed: {
+    feederStore() {
+      return useFeederStore()
+    },
+    agendaStore() {
+      return useAgendaStore()
+    }
   },
   methods: {
     prevDia() {

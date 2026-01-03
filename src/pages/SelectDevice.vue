@@ -8,13 +8,9 @@
       {{ errorMessage }}
     </div>
 
-    <q-list  v-else-if="feederStore.devices.length" bordered class="q-mt-md">
-      <q-item
-        v-for="device in feederStore.devices"
-        :key="device.mac_device"
-        clickable
-        @click="selecionar(device.mac_device, device.alias)"
-      >
+    <q-list v-else-if="feederStore.devices.length" bordered class="q-mt-md">
+      <q-item v-for="device in feederStore.devices" :key="device.mac_device" clickable
+        @click="selecionar(device.mac_device, device.alias)">
         <q-item-section>
           <q-item-label>{{ device.alias }}</q-item-label>
           <q-item-label caption>{{ device.mac_device }}</q-item-label>
@@ -38,15 +34,18 @@ export default {
   name: "SelectDevicePage",
   data() {
     return {
-      // devices: [],
-      feederStore: useFeederStore(),
-      errorMessage:"",
+      errorMessage: "",
     };
   },
-  mounted(){
+  mounted() {
     this.select_device();
   },
-  methods:{
+  computed: {
+    feederStore() {
+      return useFeederStore()
+    }
+  },
+  methods: {
     async select_device() {
       try {
         const res = await api.get("/devices");
@@ -58,7 +57,7 @@ export default {
       }
     },
     selecionar(mac, alias) {
-      this.feederStore.setCurrentDevice({mac_device: mac, alias});
+      this.feederStore.setCurrentDevice({ mac_device: mac, alias });
       this.$router.push("/dashboard");
     }
   }
