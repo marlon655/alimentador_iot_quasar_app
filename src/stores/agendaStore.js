@@ -92,7 +92,6 @@ export const useAgendaStore = defineStore('agenda', {
       });
 
       this.agenda = tempAgenda;
-      console.log(tempAgenda);
     },
 
     async createAgenda(currentDevice, form) {

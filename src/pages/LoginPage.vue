@@ -18,20 +18,28 @@
       <q-card-actions>
         <q-btn label="Entrar" color="primary" class="full-width" rounded @click="fazerLogin" :loading="loading" />
       </q-card-actions>
+
+      <q-btn flat dense class="q-mt-md subtitle-pet1" color="primary" label="Esqueci minha senha"
+        @click="showForgot = true" />
+      <ForgotPasswordDialog v-model="showForgot" />
     </q-card>
+
   </q-page>
 </template>
 
 <script>
 import { api } from 'src/boot/axios';
 import { useQuasar } from 'quasar';
+import ForgotPasswordDialog from 'src/components/ForgotPasswordDialog.vue'
 export default {
   name: "LoginPage",
+  components: { ForgotPasswordDialog },
   data() {
     return {
       email: "",
       senha: "",
       loading: false,
+      showForgot: false
     };
   },
   setup() {
@@ -63,7 +71,7 @@ export default {
         const errorMsg =
           err.response?.data?.error || // mensagem enviada pelo backend
           err.response?.data?.message || // se o backend usar outro campo
-          "Erro inesperado. Tente novamente.";
+          "Não foi possivel conectar ao servidor. Tente novamente.";
 
         this.$q.notify({
           type: "negative",

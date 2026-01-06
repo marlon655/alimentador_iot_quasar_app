@@ -14,6 +14,17 @@ const requireAuth = (to, from, next) => {
 
 const routes = [
   {
+    path: '/password-define',
+    component: () => import('layouts/RecoveryLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'password-define',
+        component: () => import('pages/DefinePasswordPage.vue')
+      }
+    ]
+  },
+  {
     path: '/',
     component: () => import('layouts/MainLayout.vue'),
     children: [

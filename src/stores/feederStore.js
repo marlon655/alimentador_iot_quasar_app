@@ -19,7 +19,6 @@ export const useFeederStore = defineStore('feeder', {
 
     setCurrentDevice(device) {
       this.currentDevice = device
-      console.log(device);
       // opcional: salva no localStorage pra manter entre sessões
       localStorage.setItem('mac_device', device.mac_device)
       localStorage.setItem('alias', device.alias)
@@ -37,10 +36,11 @@ export const useFeederStore = defineStore('feeder', {
       this.currentDevice = null
       this.devices = []
       // Limpa localStorage
-      localStorage.removeItem('email')
-      localStorage.removeItem('token')
-      localStorage.removeItem('mac_device')
-      localStorage.removeItem('alias')
+      localStorage.clear()
+      // localStorage.removeItem('email')
+      // localStorage.removeItem('token')
+      // localStorage.removeItem('mac_device')
+      // localStorage.removeItem('alias')
     },
     async updateAlias(mac_device, alias) {
       try {

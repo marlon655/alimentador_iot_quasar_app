@@ -134,6 +134,7 @@ export default {
   },
   data() {
     return {
+      nextFeed: null,
       loading: false,
       loadPage: true,
       selectedDevice: null,
@@ -145,7 +146,6 @@ export default {
 
       wifiConectado: false, // depois troque pelo valor real do backend/MQTT
       portion: 1, // quantidade padrão
-      proximaRefeicao: 'Hoje às 18:30 (2 porções)',
       statusOnline: true,
       horaRTC: '--:--',
       subindo: true,
@@ -168,6 +168,40 @@ export default {
   },
 
   computed: {
+    proximaRefeicao() {
+      if (!this.nextFeed) return null
+
+      const diasSemana = [
+        'Domingo',
+        'Segunda',
+        'Terça',
+        'Quarta',
+        'Quinta',
+        'Sexta',
+        'Sábado'
+      ]
+
+      const diaFeed = Number(this.nextFeed.dia) // 1–7 (seg–dom)
+      const hojeJS = new Date().getDay()        // 0–6 (dom–sab)
+
+      // converte JS (0–6) → seu padrão (1–7)
+      const hojeSistema = hojeJS === 0 ? 7 : hojeJS
+
+      let diaTexto = ''
+
+      if (diaFeed === hojeSistema) {
+        diaTexto = 'Hoje'
+      } else if (
+        (hojeSistema === 7 && diaFeed === 1) ||
+        diaFeed === hojeSistema + 1
+      ) {
+        diaTexto = 'Amanhã'
+      } else {
+        diaTexto = diasSemana[diaFeed === 7 ? 0 : diaFeed]
+      }
+
+      return `${diaTexto} às ${this.nextFeed.hora} (${this.nextFeed.porcao} porções)`
+    },
     feederStore() {
       return useFeederStore()
     },
@@ -200,11 +234,12 @@ export default {
           }
         });
 
-        console.log(res);
         this.horaRTC = res.data.response.hora;
         this.nivel = res.data.response.nivel;
         this.bloqueioPeso = res.data.response.bloqueio;
         this.wifiConection = true;
+        this.nextFeed = res.data.response.nextfeed;
+
       } catch (error) {
         console.error(error);
         this.wifiConection = false

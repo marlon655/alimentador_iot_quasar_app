@@ -21,18 +21,26 @@
 </template>
 
 <script>
+import { Notify } from 'quasar'
+import { nextTick } from 'vue'
+
 export default {
   name: 'MainLayout',
   methods: {
     logout() {
-      // Limpar token, dados do usuário ou chamar API de logout
-      console.log('Logout executado')
-      this.$router.replace('/login') // redireciona para a página de login
+      localStorage.clear()
+
+      nextTick(() => {
+        Notify.create({
+          type: 'positive',
+          message: 'Deslogado com sucesso'
+        })
+      })
+
+      this.$router.replace('/login')
     },
     dashBoard() {
       this.$router.replace("/dashboard");
-      // this.$router.go('/');
-
     }
   }
 }

@@ -128,10 +128,7 @@ export default {
             this.$router.push('/agenda');
           }
         }
-
-        console.log(res?.data?.loadAgenda);
-      } catch (error) {
-        console.log(error);
+      } catch {
         this.loadingSave = false;
       }
     }
